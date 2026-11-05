@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog | Muhammad Safiullah Memon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+  <main class="container">
+    <nav aria-label="Site">
+      <a href="index.html">Home</a>
+      <a href="blog.html" class="current">Blog</a>
+    </nav>
+
+    <h1>Blog</h1>
+    <p class="lede">Notes on systems, verification, and what I’m learning.</p>
+
+    <ul class="post-list" id="posts"></ul>
+    <p class="empty" id="empty" hidden>No posts yet.</p>
+
+    <section class="following" aria-labelledby="following-title">
+      <h2 id="following-title">Blogs I follow</h2>
+      <p class="lede">Writers I read regularly and recommend.</p>
+      <ul class="follow-list" id="following"></ul>
+      <p class="empty" id="following-empty" hidden></p>
+    </section>
+  </main>
+
+  <script>
+    const list = document.getElementById("posts");
+    const empty = document.getElementById("empty");
+
+    fetch("posts/posts.json")
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(posts => {
+        posts.sort((a, b) => b.date.localeCompare(a.date));
+        if (!posts.length) { empty.hidden = false; return; }
+
+        for (const p of posts) {
+          const li = document.createElement("li");
+          li.className = "post-item";
+
+          const a = document.createElement("a");
+          a.className = "title";
+          a.href = "post.html?p=" + encodeURIComponent(p.slug);
+          a.textContent = p.title;
+
+          const t = document.createElement("time");
+          t.dateTime = p.date;
+          t.textContent = new Date(p.date + "T00:00:00").toLocaleDateString("en-US",
+            { year: "numeric", month: "short", day: "numeric" });
+
+          li.append(a, t);
+
+          if (p.summary) {
+            const s = document.createElement("p");
+            s.textContent = p.summary;
+            li.append(s);
+          }
+          list.append(li);
+        }
+      })
+      .catch(() => {
+        empty.textContent = "Couldn’t load posts. If you opened this file directly, serve the folder with a local web server instead.";
+        empty.hidden = false;
+      });
+
+    // Blogs I follow
+    const followList = document.getElementById("following");
+    const followEmpty = document.getElementById("following-empty");
+
+    fetch("following.json")
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(blogs => {
+        if (!blogs.length) {
+          followEmpty.textContent = "Nothing here yet.";
+          followEmpty.hidden = false;
+          return;
+        }
+        for (const b of blogs) {
+          const li = document.createElement("li");
+          li.className = "follow-item";
+
+          const a = document.createElement("a");
+          a.href = b.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = b.name;
+          li.append(a);
+
+          if (b.note) {
+            const p = document.createElement("p");
+            p.textContent = b.note;
+            li.append(p);
+          }
+          followList.append(li);
+        }
+      })
+      .catch(() => {
+        followEmpty.textContent = "Couldn’t load this list.";
+        followEmpty.hidden = false;
+      });
+  </script>
+</body>
+</html>
