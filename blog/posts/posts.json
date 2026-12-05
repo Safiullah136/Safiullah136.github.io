@@ -4,5 +4,11 @@
     "title": "Hello, world",
     "date": "2026-11-05",
     "summary": "A first post, and what I plan to write about here."
+  },
+  {
+    "slug": "recent-bugs-in-distributed-systems",
+    "title": "Recent Bugs In Distributed Systems",
+    "date": "2026-12-05",
+    "summary": "A description of a subtle bug in a real-world Raft implementation, discovered through formal verification."
   }
 ]
